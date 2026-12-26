@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1D4ED8">
+<title>BlueTime</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icone-192.png">
+</head>
+<body>
+<h1>BlueTime</h1>
+<nav><button id="avant">◀</button><h2 id="mois"></h2><button id="apres">▶</button></nav>
+<section class="salaire" id="resume"></section>
+<section id="calendrier"></section>
+
+<section class="bloc">
+  <h2 id="titreJour"></h2>
+  <div id="horaires"></div>
+  <form id="formulaire">
+    <h3 id="titreForm">Ajouter un horaire</h3>
+    <label>Début <input type="time" name="d" required></label>
+    <label>Fin <input type="time" name="f" required></label>
+    <label>Pause (minutes) <input type="number" name="p" value="0" min="0"></label>
+    <label>Lieu <input name="l" list="lieux" required></label>
+    <datalist id="lieux"></datalist>
+    <label>Type ou note <input name="n"></label>
+    <label class="ligne"><input type="checkbox" name="hebdo"> Chaque semaine</label>
+    <button>Enregistrer</button>
+  </form>
+</section>
+
+<section class="bloc"><h2>Récapitulatif</h2>
+  <label>Jour de fin de période <input type="number" id="jourRecap" min="1" max="31"></label>
+  <div id="recap"></div>
+</section>
+
+<section class="bloc"><h2>Réglages</h2>
+  <label>Prix de l’heure brut (€) <input type="number" id="taux" step="0.01" min="0"></label>
+  <label>Brut d’une fiche de paie (€) <input type="number" id="brut" step="0.01" min="0"></label>
+  <label>Net de la même fiche (€) <input type="number" id="net" step="0.01" min="0"></label>
+  <button id="exporter">Enregistrer une copie</button>
+  <label>Récupérer une copie <input type="file" id="importer" accept=".json"></label>
+</section>
+<script src="script.js"></script>
+</body>
+</html>
