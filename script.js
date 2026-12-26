@@ -75,10 +75,10 @@ function afficherCalendrier(an, mois) {
       const total = liste.filter((x) => x.s !== "A").reduce((s, x) => s + x.m, 0);
       semaine += total;
       const bouton = document.createElement("button");
-      const etats = liste.map((x) => x.s);
-      const couleur = etats.includes("A") ? "A" : etats.includes("C") ? "C" : etats.length && etats.every((s) => s === "P") ? "P" : "";
-      bouton.className = couleur + (cle(jour) === cle(choisi) ? " choisi" : "");
-      bouton.innerHTML = `<b>${jour.getDate()}</b>${total ? heures(total) : ""}`;
+      bouton.className = cle(jour) === cle(choisi) ? "choisi" : "";
+      // Une petite étiquette de couleur par horaire de la journée
+      const etiquettes = liste.map((x) => `<span class="h ${x.s}">${heures(x.m)}</span>`).join("");
+      bouton.innerHTML = `<b>${jour.getDate()}</b>${etiquettes}`;
       if (jour.getMonth() !== mois) bouton.style.opacity = 0.35;
       bouton.onclick = () => { sessionStorage.setItem("jour", cle(jour)); location.href = "jour.html"; };
       cal.append(bouton);
