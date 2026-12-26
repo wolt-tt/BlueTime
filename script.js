@@ -1,5 +1,5 @@
 const $ = (s) => document.querySelector(s);
-const vide = { taux: 11.88, jourRecap: 26, brut: "", net: "", type: [], ajouts: {}, points: {} };
+const vide = { taux: 11.88, jourRecap: 26, brut: "", net: "", type: [], ajouts: {}, points: {}, vacances: [] };
 let data = { ...vide, ...JSON.parse(localStorage.getItem("pointeo")) };
 const page = document.body.dataset.page;
 // Le jour choisi est retenu quand on change de page
@@ -27,9 +27,13 @@ function horairesDu(date) {
 // Tous les horaires d'un jour avec leur pointage
 function lignes(date) {
   const k = cle(date);
+  const v = data.vacances.find((v) => k >= v.debut && k <= v.fin);
   const liste = horairesDu(date).map((h) => {
     const p = data.points[k + "|" + h.id];
-    return { h, id: h.id, s: p ? p.s : "", m: p ? p.m : duree(h), t: p ? p.t : data.taux, l: p ? p.l : h.l };
+    // Vacances : payées = comptées, non payées = rien à gagner ni à déduire
+    let s = p ? p.s : "";
+    if (!p && v) s = !v.payees ? "N" : k <= cle(new Date()) ? "C" : "";
+    return { h, id: h.id, vac: !p && v ? (v.payees ? "Vacances payées" : "Vacances non payées") : "", s, m: p ? p.m : duree(h), t: p ? p.t : data.taux, l: p ? p.l : h.l };
   });
   // On garde les anciens pointages même si la semaine habituelle change
   for (const [c, p] of Object.entries(data.points)) {
@@ -50,16 +54,16 @@ function bilan(debut, fin) {
         b.minutes += x.m;
         b.lieux[x.l] = (b.lieux[x.l] || 0) + x.m;
       } else if (x.s === "A") b.moins += prix;
-      else b.prevu += prix;
+      else if (x.s !== "N") b.prevu += prix;
     }
   }
   return b;
 }
 
 function texteBilan(b) {
-  const net = data.brut > 0 && data.net > 0 ? euros((b.gagne * data.net) / data.brut) : "à calculer (voir Réglages)";
+  const net = data.brut > 0 && data.net > 0 ? euros(((b.gagne + b.prevu) * data.net) / data.brut) : "à calculer (voir Réglages)";
   const lieux = Object.entries(b.lieux).map(([l, m]) => `<div>${propre(l)} : ${heures(m)}</div>`).join("");
-  return `<strong>${euros(b.gagne)} brut</strong>${heures(b.minutes)} travaillées<br>Net estimé : ${net}<br>En moins : ${euros(b.moins)}<br>Encore prévu : ${euros(b.prevu)}${lieux}`;
+  return `Paie prévue (brut)<strong>${euros(b.gagne + b.prevu)}</strong>Déjà gagné : ${euros(b.gagne)} (${heures(b.minutes)})<br>Déduit (absences) : − ${euros(b.moins)}<br>Net estimé : ${net}${lieux}`;
 }
 
 function afficherCalendrier(an, mois) {
@@ -72,7 +76,7 @@ function afficherCalendrier(an, mois) {
     for (let i = 0; i < 7; i++) {
       const jour = new Date(d);
       const liste = lignes(jour);
-      const total = liste.filter((x) => x.s !== "A").reduce((s, x) => s + x.m, 0);
+      const total = liste.filter((x) => x.s !== "A" && x.s !== "N").reduce((s, x) => s + x.m, 0);
       semaine += total;
       const bouton = document.createElement("button");
       bouton.className = cle(jour) === cle(choisi) ? "choisi" : "";
@@ -95,7 +99,7 @@ function afficherJour() {
   for (const x of lignes(choisi)) {
     const carte = document.createElement("div");
     carte.className = "carte";
-    carte.innerHTML = `<b>${x.h ? x.h.d + " à " + x.h.f : "Ancien horaire"}</b> ${propre(x.l)} (${heures(x.m)}) ${propre(x.h && x.h.n)}<div class="choix"></div>`;
+    carte.innerHTML = `<b>${x.h ? x.h.d + " à " + x.h.f : "Ancien horaire"}</b> ${propre(x.l)} (${heures(x.m)}) ${propre(x.h && x.h.n)} <em>${x.vac}</em><div class="choix"></div>`;
     const choix = carte.querySelector(".choix");
     const bouton = (texte, classe, action) => {
       const b = document.createElement("button");
@@ -132,6 +136,41 @@ function afficherJour() {
   f.elements.hebdo.parentElement.hidden = !!modif;
 }
 
+// Horaires des 7 derniers jours qui attendent Présent ou Absent
+function aPointer() {
+  const maintenant = new Date();
+  const heure = maintenant.toTimeString().slice(0, 5);
+  const oublis = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate() - i);
+    for (const x of lignes(d)) if (!x.s && !x.vac && x.h && (i > 0 || x.h.f <= heure)) oublis.push(cle(d));
+  }
+  return oublis;
+}
+
+// Fichier de rappels pour le calendrier du téléphone
+function fichierRappels() {
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//BlueTime//FR"];
+  const ajouter = (uid, date, heure, regle, titre) => {
+    const debut = cle(date).replaceAll("-", "") + "T" + heure.replace(":", "") + "00";
+    L.push("BEGIN:VEVENT", "UID:" + uid + "@bluetime", "DTSTAMP:" + debut, "DTSTART:" + debut, "DURATION:PT5M", "RRULE:" + regle, "SUMMARY:" + titre,
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + titre, "TRIGGER:PT0M", "END:VALARM", "END:VEVENT");
+  };
+  const auj = new Date();
+  for (const h of data.type) {
+    const d = new Date(auj);
+    d.setDate(d.getDate() + ((h.j - ((d.getDay() + 6) % 7) + 7) % 7));
+    ajouter(h.id, d, h.f, "FREQ=WEEKLY", "BlueTime : pointez votre horaire");
+  }
+  // Si le mois est trop court, le rappel tombe son dernier jour
+  const n = Math.min(Math.max(data.jourRecap, 1), 31);
+  const jours = n > 28 ? Array.from({ length: n - 27 }, (_, i) => 28 + i).join(",") + ";BYSETPOS=-1" : n;
+  const premier = new Date(auj.getFullYear(), auj.getMonth(), Math.min(n, new Date(auj.getFullYear(), auj.getMonth() + 1, 0).getDate()));
+  ajouter("recap", premier, "18:00", "FREQ=MONTHLY;BYMONTHDAY=" + jours, "BlueTime : votre récapitulatif est prêt");
+  L.push("END:VCALENDAR");
+  return L.join("\r\n");
+}
+
 // Chaque page n'affiche que ce qu'elle contient
 function afficher() {
   const an = choisi.getFullYear(), mois = choisi.getMonth();
@@ -139,6 +178,26 @@ function afficher() {
   if ($("#mois")) $("#mois").textContent = choisi.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
   if ($("#resume")) $("#resume").innerHTML = texteBilan(bilan(new Date(an, mois, 1), new Date(an, mois + 1, 0)));
   if ($("#calendrier")) afficherCalendrier(an, mois);
+  if ($("#rappel")) {
+    const oublis = aPointer();
+    $("#rappel").hidden = !oublis.length;
+    $("#rappel").textContent = `⏰ ${oublis.length} horaire(s) à pointer`;
+    $("#rappel").onclick = () => { sessionStorage.setItem("jour", oublis[0]); location.href = "jour.html"; };
+  }
+  if ($("#listeVacances")) {
+    $("#listeVacances").innerHTML = "";
+    for (const v of data.vacances) {
+      const b = document.createElement("button");
+      b.textContent = `${v.debut.split("-").reverse().join("/")} au ${v.fin.split("-").reverse().join("/")}, ${v.payees ? "payées" : "non payées"} ✕`;
+      b.onclick = () => {
+        if (!confirm("Effacer ces vacances ?")) return;
+        data.vacances = data.vacances.filter((x) => x !== v);
+        sauver();
+        afficher();
+      };
+      $("#listeVacances").append(b);
+    }
+  }
   if ($("#horaires")) {
     afficherJour();
     // Propose les lieux déjà enregistrés
@@ -214,6 +273,23 @@ if ($("#importer")) $("#importer").onchange = async (e) => {
     alert("Ce fichier n’est pas une copie BlueTime.");
   }
   e.target.value = "";
+};
+
+if ($("#vacances")) $("#vacances").onsubmit = (e) => {
+  e.preventDefault();
+  const f = e.target;
+  const [debut, fin] = [f.elements.debut.value, f.elements.fin.value];
+  if (fin < debut) return alert("La date de fin est avant le début.");
+  data.vacances.push({ debut, fin, payees: f.elements.payees.value === "oui" });
+  f.reset();
+  sauver();
+  afficher();
+};
+if ($("#rappels")) $("#rappels").onclick = () => {
+  const lien = document.createElement("a");
+  lien.href = URL.createObjectURL(new Blob([fichierRappels()], { type: "text/calendar" }));
+  lien.download = "rappels-bluetime.ics";
+  lien.click();
 };
 
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js");
