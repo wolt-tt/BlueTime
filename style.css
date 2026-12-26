@@ -77,3 +77,8 @@ label input { display: block; width: 100%; }
 .legende { display: flex; gap: 6px; }
 .legende .h { font-size: 12px; padding: 3px 8px; }
 .bouton { display: block; text-align: center; padding: 12px; border-radius: 999px; background: #1D4ED8; color: #fff; font-weight: 600; text-decoration: none; }
+
+.h.N { background: #E5E7EB; color: #4B5563; text-decoration: line-through; }
+select { font: inherit; font-size: 16px; width: 100%; min-height: 42px; border-radius: 12px; }
+#rappel { width: 100%; margin-bottom: 12px; background: #FFC247; border: none; }
+#rappel[hidden] { display: none; }
