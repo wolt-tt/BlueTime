@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1D4ED8">
+<title>Récapitulatif - BlueTime</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icone-192.png">
+</head>
+<body data-page="recap">
+<h1>Récapitulatif</h1>
+<a class="retour" href="index.html">← Accueil</a>
+<nav><button id="avant">◀</button><h2 id="mois"></h2><button id="apres">▶</button></nav>
+<section class="bloc">
+  <label>Jour de fin de période <input type="number" id="jourRecap" min="1" max="31"></label>
+  <div id="recap"></div>
+</section>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1D4ED8">
+<title>Réglages - BlueTime</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icone-192.png">
+</head>
+<body data-page="reglages">
+<h1>Réglages</h1>
+<a class="retour" href="index.html">← Accueil</a>
+<section class="bloc">
+  <label>Prix de l’heure brut (€) <input type="number" id="taux" step="0.01" min="0"></label>
+  <label>Brut d’une fiche de paie (€) <input type="number" id="brut" step="0.01" min="0"></label>
+  <label>Net de la même fiche (€) <input type="number" id="net" step="0.01" min="0"></label>
+  <button id="exporter">Enregistrer une copie</button>
+  <label>Récupérer une copie <input type="file" id="importer" accept=".json"></label>
+</section>
+<script src="script.js"></script>
+</body>
+</html>

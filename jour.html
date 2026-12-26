@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1D4ED8">
+<title>Ma journée - BlueTime</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icone-192.png">
+</head>
+<body data-page="jour">
+<h1>Ma journée</h1>
+<a class="retour" href="index.html">← Accueil</a>
+<nav><button id="avant">◀</button><h2 id="titreJour"></h2><button id="apres">▶</button></nav>
+<div id="horaires"></div>
+<section class="bloc">
+<form id="formulaire">
+  <h3 id="titreForm">Ajouter un horaire</h3>
+  <label>Début <input type="time" name="d" required></label>
+  <label>Fin <input type="time" name="f" required></label>
+  <label>Pause (minutes) <input type="number" name="p" value="0" min="0"></label>
+  <label>Lieu <input name="l" list="lieux" required></label>
+  <datalist id="lieux"></datalist>
+  <label>Type ou note <input name="n"></label>
+  <label class="ligne"><input type="checkbox" name="hebdo"> Chaque semaine</label>
+  <button>Enregistrer</button>
+</form>
+</section>
+<script src="script.js"></script>
+</body>
+</html>
