@@ -19,6 +19,20 @@
   <button id="exporter">Enregistrer une copie</button>
   <label>Récupérer une copie <input type="file" id="importer" accept=".json"></label>
 </section>
+<section class="bloc">
+  <h2>Vacances</h2>
+  <form id="vacances">
+    <label>Du <input type="date" name="debut" required></label>
+    <label>Au <input type="date" name="fin" required></label>
+    <label>Type <select name="payees"><option value="oui">Payées</option><option value="non">Non payées</option></select></label>
+    <button>Ajouter</button>
+  </form>
+  <div id="listeVacances" class="choix"></div>
+</section>
+<section class="bloc">
+  <h2>Rappels</h2>
+  <button id="rappels">Ajouter les rappels à mon calendrier</button>
+</section>
 <script src="script.js"></script>
 </body>
 </html>
