@@ -67,3 +67,13 @@ label input { display: block; width: 100%; }
 .menu a:active { transform: scale(0.95); }
 .retour { display: inline-block; margin-bottom: 8px; color: #1D4ED8; font-weight: 600; }
 #horaires .carte { border-top: 1px solid #D6E4FF; }
+
+/* Étiquettes des horaires dans le calendrier */
+#calendrier button { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; gap: 2px; border-radius: 10px; min-height: 58px; }
+.h { display: block; border-radius: 5px; background: #DDE7FF; color: #10214A; font-size: 10px; padding: 1px 2px; }
+.h.P { background: #0F766E; color: #fff; }
+.h.A { background: #B42318; color: #fff; }
+.h.C { background: #FFC247; }
+.legende { display: flex; gap: 6px; }
+.legende .h { font-size: 12px; padding: 3px 8px; }
+.bouton { display: block; text-align: center; padding: 12px; border-radius: 999px; background: #1D4ED8; color: #fff; font-weight: 600; text-decoration: none; }
